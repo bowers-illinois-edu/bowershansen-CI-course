@@ -67,6 +67,9 @@ pdfstandard = {ua-2,a-4f},
 }
 \usepackage[style=authoryear, backend=biber, maxbibnames=99, maxcitenames=99, uniquelist=false]{biblatex}
 \addbibresource{bib_2027.bib}
+% Every \fullcite here is a list item, so always capitalize "In:" (after a
+% prefix such as "Section 1 of", biblatex would otherwise print "in:").
+\DefineBibliographyStrings{english}{in = {In}}
 
 \usepackage{parskip}
 \usepackage{bookmark}
@@ -294,7 +297,7 @@ Class 8, Wed, June 30 & Building a matched design: Distances and forming matches
 Class 9, Thurs, July 1 & Evaluating a matched design: Balance and effective sample size & Leavitt and Miratrix (2026, \S~2.2.5) \newline Hansen and Bowers (2008) & Gilligan and Sergenti (2008); Cerd\'{a} et al.\ (2012) \\ \hline
 Class 10, Fri, July 2 (HW 2 due) & Inference under as-if randomization I: The sharp framework & Leavitt and Miratrix (2026, \S~2.3--2.3.1) \newline Rosenbaum (2017, Chapter 3) & Gilligan and Sergenti (2008); Cerd\'{a} et al.\ (2012) \\ \hline
 No class, Mon, July 5 & Independence Day observed &  &  \\ \hline
-Class 11, Tues, July 6 & Inference under as-if randomization II: The weak framework & Leavitt and Miratrix (2026, \S~2.3.2) \newline Gerber and Green (2012, pp.~71--79) \newline Fogarty (2018); Pashley and Miratrix (2020) & Gilligan and Sergenti (2008); Cerd\'{a} et al.\ (2012) \\ \hline
+Class 11, Tues, July 6 & Inference under as-if randomization II: The weak framework & Leavitt and Miratrix (2026, \S~2.3.2) \newline Gerber and Green (2012, pp.~71--79) \newline Fogarty (2018); Pashley and Miratrix (2021) & Gilligan and Sergenti (2008); Cerd\'{a} et al.\ (2012) \\ \hline
 Class 12, Wed, July 7 & Sensitivity analysis I: The sharp framework & Leavitt and Miratrix (2026, \S~2.4--2.4.1) \newline Rosenbaum (2017, Chapter 9) \newline Rosenbaum (2018) & Gilligan and Sergenti (2008); Cerd\'{a} et al.\ (2012) \\ \hline
 Class 13, Thurs, July 8 & Sensitivity analysis II: The weak framework & Leavitt and Miratrix (2026, \S~2.4.2) \newline Fogarty (2023) & Gilligan and Sergenti (2008); Cerd\'{a} et al.\ (2012) \\ \hline
 Class 14, Fri, July 9 (HW 3 due) & Full pipeline end-to-end and/or special topics (students' choice) & Leavitt and Miratrix (2026) & Gilligan and Sergenti (2008); Cerd\'{a} et al.\ (2012) \\ \hline
@@ -877,6 +880,20 @@ Class 14, Fri, July 9 (HW 3 due) & Full pipeline end-to-end and/or special topic
 \item \fullcite{keelequinn2017}
 \item \fullcite{dingmiratrix2019}
 \item \fullcite{liuetal2025}
+\item \fullcite{humphreysjacobs2015}
+\end{itemize}
+
+\subsection{Causal graphs (DAGs)}
+
+\begin{itemize}
+\item \fullcite{pearl1995a}
+\item Discussions of \textcite{pearl1995a} and the rejoinder: \fullcite{coxwermuth1995}; \fullcite{dawid1995}; \fullcite{fienbergetal1995}; \fullcite{freedman1995}; \fullcite{imbensrubin1995}; \fullcite{robins1995}; \fullcite{rosenbaum1995b}; \fullcite{shafer1995}; \fullcite{sobel1995}; \fullcite{pearl1995b}
+\item \fullcite{greenlandpearlrobins1999}
+\item \fullcite{richardsonrobins2013}
+\item \fullcite{elwertwinship2014}
+\item \fullcite{imbens2020}
+\item Chapters 6--8 of \fullcite{hernanrobins2020}
+\item \fullcite{dingmiratrix2015}
 \end{itemize}
 
 \clearpage
