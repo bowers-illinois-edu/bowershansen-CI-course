@@ -1,0 +1,24 @@
+Bio:
+
+Thomas Leavitt is an Assistant Professor at the Marxe School of Public and International Affairs at Baruch College, City University of New York (CUNY). His research develops methods for causal inference in experimental and observational studies, with an emphasis on sensitivity analysis and Bayesian inference for randomized experiments. He applies these methods to questions of race and policing. He received his Ph.D. in Political Science from Columbia University in 2021 and was a postdoctoral research fellow at Harvard University from 2021 to 2023.
+
+Personal website:
+
+https://tomleavitt.com/
+
+Course Goals/Description:
+
+1. Understand Fisher's and Neyman's models of randomized experiments, which correspond to the "sharp" and "weak" frameworks for causal inference, and how a study's research design provides the foundation for estimating and testing causal effects.
+2. Practice the use of R to estimate and test hypotheses about causal effects in randomized experiments, including experiments with blocking, noncompliance, and attrition, and in observational studies.
+3. Understand and practice observational research designs that aim to approximate randomized experiments, such as matching, combined with sensitivity analysis, to address both overt and hidden biases, including in studies with multivalued treatments and longitudinal data.
+
+Learning Outcomes:
+
+1. Articulate, differentiate, and critique the assumptions that causal estimation and hypothesis testing rest on under different research designs.
+2. Apply forms of randomization inference appropriate to randomized experiments featuring clustered or blocked treatment assignment, noncompliance, and/or attrition. Appropriately adapt the same inference strategies to observational studies, and to diagnostics including covariate imbalance.
+3. Implement, critique, and defend observational research designs, such as matching, along with sensitivity analyses that assess how causal conclusions would change if the assumptions of those designs fail.
+4. Implement testing, estimation, and adjustment methods covered in the course using R, in reproducible reports that combine code, tables, figures, and written interpretation.
+
+Prerequisites:
+
+The course assumes knowledge of probability and statistics, including probability distributions, sampling distributions, estimation, and hypothesis testing. Students should also have basic familiarity with R. Course demonstrations, examples, and assignments use R throughout.

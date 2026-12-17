@@ -1,29 +1,36 @@
-# Actual topic sequence, as taught (basis for the 2027 schedule)
+# 2027 schedule (June 21 -- July 9, 2027)
 
-This records what the 2026 course actually covered, day by day, so the 2027
-schedule reflects the real sequence rather than the older plan. Dates below are
-2027 placeholders (mirror of the 2026 structure); confirm against the official
-ICPSR 2027 calendar. In 2027 Juneteenth (June 19) falls on a Saturday, so there
-is no weekday holiday inside the course.
+Thomas Leavitt teaches every class; there is no teaching assistant.
 
-Section 1: Randomized experiments (application: Arceneaux 2005, ACORN GOTV)
-- Day 1 (Mon): Tom; introduction, random allocation, potential outcomes, Fisher's exact test
-- Day 2 (Tue): Tom; the sharp (Fisherian) framework: testing sharp nulls, constant-effect models, confidence sets
-- Day 3 (Wed): Tom; the weak (Neyman) framework I: average effects, the difference-in-means, unbiasedness, consistency
-- Day 4 (Thu): Tom; the weak framework II: conservative variance, normal approximation, testing, confidence intervals
-- (Fri: no class; HW 1 due)
+Source for the dates: Rob Franzese's SumProg2027 email of October 22, 2026
+("Report on SumProg2026, Update on Plans for General Sessions SumProg2027").
+General Session I courses run June 21 -- July 9, 2027, with Independence Day
+observed Monday, July 5: 14 days of courses. Each course meets 2 hours 15
+minutes a day, either 10:00--12:15 or 2:15--4:30 Eastern (time slot not yet
+assigned), which is 75% of 2026's instruction hours.
 
-Section 2: Adjustment and imperfect experiments (application: Albertson and Lawrence 2009)
-- Day 5 (Mon): Tom; covariance adjustment: blocking, gain scores, regression adjustment of experiments
-- Day 6 (Tue): Tom; noncompliance and attrition: the CACE, instrumental variables, bounds
+The sequence follows the website syllabus
+(`teaching-materials/syllabi/ICPSR/ICPSR_Causal_Inference.tex`, 13 classes),
+with its Class 4 (weak framework II plus covariance adjustment) split into two
+classes to fill the 14 days. Homework is due Fridays.
 
-Section 3: Observational studies and matching (application: Gilligan and Sergenti 2008, UN peacekeeping)
-- Day 7 (Wed): Tom; observational studies and building a matched design: distances, forming matches
-- Day 8 (Thu): Tom; evaluating a matched design: balance and effective sample size
-- Day 9 (Fri): Tom; inference under as-if randomization: the sharp and weak frameworks (HW 2 due)
-- Day 10 (Mon): Jake; sensitivity analysis: hidden bias in a matched design (Gamma, amplification, regression-based bounds)
-- Day 11 (Tue): Jake; why "controlling for" is not a research design: specification curves, extrapolation, influential points
+Section 1: Randomized experiments (applications: Fisher 1935; Arceneaux 2005)
+- Class 1, Mon, June 21: introduction: random allocation, potential outcomes, Fisher's exact test
+- Class 2, Tue, June 22: the sharp framework: Fisherian inference
+- Class 3, Wed, June 23: weak framework I: estimating average effects and the variance of the difference-in-means
+- Class 4, Thu, June 24: weak framework II: conservative variance estimation and hypothesis testing
+- Class 5, Fri, June 25 (HW 1 due): covariance adjustment (sharp and weak frameworks)
+- Class 6, Mon, June 28: noncompliance and attrition (application: Albertson and Lawrence 2009)
 
-Section 4: Beyond the binary-treatment matched pair (application: V-Dem, democratization and corruption)
-- Day 12 (Wed): Jake; non-bipartite matching: continuous and multivalued treatments, dose-response
-- Day 13 (Thu): Jake; longitudinal designs: risk-set matching versus difference-in-differences; parallel trends and HonestDiD (HW 3 due)
+Section 2: Observational studies (applications: Gilligan and Sergenti 2008; Cerdá et al. 2012)
+- Class 7, Tue, June 29: observational studies and as-if randomization
+- Class 8, Wed, June 30: building a matched design: distances and forming matches
+- Class 9, Thu, July 1: evaluating a matched design: balance and effective sample size
+- Class 10, Fri, July 2 (HW 2 due): inference under as-if randomization I: the sharp framework
+- Mon, July 5: no class (Independence Day observed)
+- Class 11, Tue, July 6: inference under as-if randomization II: the weak framework
+
+Section 3: Sensitivity analysis
+- Class 12, Wed, July 7: sensitivity analysis I: the sharp framework
+- Class 13, Thu, July 8: sensitivity analysis II: the weak framework
+- Class 14, Fri, July 9 (HW 3 due): full pipeline end-to-end and/or special topics (students' choice, from the Additional topics section)
