@@ -1,3 +1,7 @@
+% PDF tagging (PDF/UA-2) for the LuaLaTeX build. Skipped when tex4ht builds the
+% HTML version (make4ht, see syllabus2027icpsr.mk4), which defines \HCode and
+% writes its own HTML structure and MathML.
+\ifdefined\HCode\else
 \DocumentMetadata{
   lang = en,
   tagging = on,
@@ -5,8 +9,11 @@
     math/setup = mathml-SE,
     table/header-rows = {1}
   },
-pdfstandard = {ua-2,a-4},
+% a-4f, not a-4: the MathML attachments that make the math accessible are
+% embedded files, which PDF/A-4 forbids and PDF/A-4f allows (veraPDF 1.30.4).
+pdfstandard = {ua-2,a-4f},
 }
+\fi
 \documentclass[12pt]{article}
 
 % Use Unicode fonts with LuaLaTeX/XeLaTeX.
@@ -14,12 +21,14 @@ pdfstandard = {ua-2,a-4},
 % system font name, so the document compiles under XeLaTeX and LuaLaTeX even
 % when the Libertinus fonts are not registered with the OS / fontconfig.
 \usepackage{fontspec}
-\setmainfont{LibertinusSerif}[
+% Accessibility (U-M Documents Best Practices): body text in a simple sans
+% serif at 12pt or larger. Libertinus Sans has no bold italic; fontspec
+% substitutes bold.
+\setmainfont{LibertinusSans}[
   Extension    = .otf,
   UprightFont  = *-Regular,
   ItalicFont   = *-Italic,
   BoldFont     = *-Bold,
-  BoldItalicFont = *-BoldItalic,
 ]
 \setsansfont{LibertinusSans}[
   Extension    = .otf,
@@ -43,7 +52,8 @@ pdfstandard = {ua-2,a-4},
 \addtolength{\topmargin}{-1.59999pt}
 
 \usepackage{graphicx}
-\usepackage{multirow}
+\usepackage{array}
+\usepackage{longtable}
 %\usepackage{natbib}
 %\usepackage{fullcite} %% to do bib in syllabus
 %\newcommand{\fullcite}[1]{\begin{verse} \fullcite{#1}. \end{verse}}
@@ -52,7 +62,7 @@ pdfstandard = {ua-2,a-4},
 %\DeclareUnicodeCharacter{0301}{*************************************}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{
-  pdftitle  = {Causal Inference for the Social Sciences},
+  pdftitle  = {Causal Inference for the Social Sciences: ICPSR Summer Program 2027 Syllabus},
   pdfauthor = {Thomas Leavitt}
 }
 \usepackage[style=authoryear, backend=biber, maxbibnames=99, maxcitenames=99, uniquelist=false]{biblatex}
@@ -61,7 +71,13 @@ pdfstandard = {ua-2,a-4},
 \usepackage{parskip}
 \usepackage{bookmark}
 \usepackage{rotating}
-\usepackage{pdflscape}
+% The schedule sits on a landscape page in the PDF. In the HTML build (tex4ht)
+% the rotation would wrap content in sideways, invalid markup, so skip it there.
+\ifdefined\HCode
+  \newenvironment{landscape}{}{}
+\else
+  \usepackage{pdflscape}
+\fi
 
 \usepackage{setspace}
 \setcounter{secnumdepth}{4}
@@ -69,7 +85,7 @@ pdfstandard = {ua-2,a-4},
 \usepackage{fancyhdr}
 \fancypagestyle{myfancy}{%
   \fancyhf{}
-  \fancyfoot[R]{\footnotesize{Causal Inference for the Social Sciences~--~\thepage}}
+  \fancyfoot[R]{Causal Inference for the Social Sciences~--~\thepage}
   \renewcommand{\headrulewidth}{0pt}
 \renewcommand{\footrulewidth}{0pt}}
 
@@ -108,23 +124,25 @@ pdfstandard = {ua-2,a-4},
 \pagestyle{myfancy}
 \maketitle
 
-\begin{center}\small
+\begin{center}
   Marxe School of Public and International Affairs,
   Baruch College, City University of New York (CUNY)\\
   \texttt{thomas.leavitt@baruch.cuny.edu}; \url{https://tomleavitt.com/}
 \end{center}
 
 % FILL IN FOR 2027: meeting time and classroom, once ICPSR assigns them.
-\begin{center}\small
+\begin{center}
   Class meets Monday through Friday, June 21 -- July 9, 2027 (no class Monday, July 5).\\[2pt]
   Time: \rule{1.75in}{0.4pt} \qquad Classroom: \rule{1.75in}{0.4pt}
 \end{center}
 
-\begin{abstract}
-\noindent This course introduces methods and concepts used to infer causal effects from comparisons of intervention and control groups. We'll use the potential outcomes framework of causality to show how a study's research design provides a foundation for estimation and testing. We focus, first, on properties of estimators and tests in randomized experiments, e.g., unbiasedness, consistency, controlled error rates. We then turn to research designs that are either partially controlled (e.g., experiments with noncompliance and/or attrition) or uncontrolled (e.g., observational studies). For observational studies, we focus primarily on matching methods implemented via \texttt{optmatch} and related packages in \texttt{R}. Finally, we turn to sensitivity analysis --- namely, how to assess how inferences would change should certain assumptions about the research design be false. Examples throughout the course are drawn from economics, political science, public health, and sociology.
+% Accessibility: a real (tagged) heading at full size rather than article's
+% abstract environment, which sets its label and text in \small.
+\section*{Abstract}
+
+This course introduces methods and concepts used to infer causal effects from comparisons of intervention and control groups. We'll use the potential outcomes framework of causality to show how a study's research design provides a foundation for estimation and testing. We focus, first, on properties of estimators and tests in randomized experiments, e.g., unbiasedness, consistency, controlled error rates. We then turn to research designs that are either partially controlled (e.g., experiments with noncompliance and/or attrition) or uncontrolled (e.g., observational studies). For observational studies, we focus primarily on matching methods implemented via \texttt{optmatch} and related packages in \texttt{R}. Finally, we turn to sensitivity analysis --- namely, how to assess how inferences would change should certain assumptions about the research design be false. Examples throughout the course are drawn from economics, political science, public health, and sociology.
 
 The course assumes knowledge of probability and statistics, including probability distributions, sampling distributions, estimation, and hypothesis testing. Students should also have basic familiarity with \texttt{R}. Course demonstrations, examples, and assignments use \texttt{R} throughout.
-\end{abstract}
 
 % \section{Meetings}
 
@@ -167,23 +185,22 @@ By the end of this course, students should be able to do the following:
 
 The main texts for the course are
 
-\begin{verse} \fullcite{rosenbaum2017} \end{verse}
-
-\begin{verse} \fullcite{rosenbaum2010} \end{verse}
-
-\begin{verse} \fullcite{rosenbaum2002a} \end{verse}
+\begin{itemize}
+\item \fullcite{rosenbaum2017}
+\item \fullcite{rosenbaum2010}
+\item \fullcite{rosenbaum2002a}
+\end{itemize}
 
 These three textbooks are presented in varying difficulty and we will draw from all three. Although we won't follow these books closely, their goals and methods align with the course's, and they will be useful as references and supplements.
 
 Other texts that we draw on include
 
-\begin{verse} \fullcite{gerbergreen2012}  \end{verse}
-
-\begin{verse} \fullcite{imbensrubin2015} \end{verse}
-
-\begin{verse} \fullcite{ding2024} \end{verse}
-
-\begin{verse} \fullcite{rosenbaum2025} \end{verse}
+\begin{itemize}
+\item \fullcite{gerbergreen2012}
+\item \fullcite{imbensrubin2015}
+\item \fullcite{ding2024}
+\item \fullcite{rosenbaum2025}
+\end{itemize}
 
 % If you'll be using experiments, propensity scores, regression
 % discontinuity, or instrumental variables in your work, then each of
@@ -215,9 +232,10 @@ Other readings will be assigned and distributed electronically.
 
 If you're new to \texttt{R}, we suggest getting a hold of:
 
-\begin{verse} \fullcite{fox2016}  \end{verse}
-
-\begin{verse} \fullcite{wickhamgrolemund2017} \end{verse}
+\begin{itemize}
+\item \fullcite{fox2016}
+\item \fullcite{wickhamgrolemund2017}
+\end{itemize}
 
 \texttt{R} software will be required for several specific segments of the course. With some independent effort, students not familiar with \texttt{R} in advance should be able to learn enough \texttt{R} during the course to complete these assignments. We also recommend some work with \texttt{R} --- for example, via working through some online \texttt{R} courses --- before the course for students who have never used it before.
 
@@ -235,8 +253,11 @@ Participation is expected. It can take various forms:
 \item \label{it:part1} Drop by one of the professor's office hours to share a point that you \textit{and at least one classmate} would like to have clarified or amplified, or to point out a connection to your field;
 %\item \label{it:part2} Give a 5-10 minute in-class presentation of a paper in your field that uses methods or designs we're discussing in the course.
 \end{enumerate}
-If you are taking the course for a grade, make a point of doing at
-least one of \ref{it:part0} and \ref{it:part1}. %and \ref{it:part2}.  There'll be an electronic sign-up for \ref{it:part2}.
+If you are taking the course for a grade, make a point of
+contributing to in-class discussions, dropping by office hours, or both.
+% Names the activities instead of linking to item numbers (\ref{it:part0},
+% \ref{it:part1}): links reading just "3" and "4" lack descriptive link text.
+%and \ref{it:part2}.  There'll be an electronic sign-up for \ref{it:part2}.
 
 % Course participants will be expected either to give a presentation or to submit a short paper about assigned readings related to their fields of study.  Presentations will be given alone or in pairs, and last 10-20 minutes; short papers should be 5-8 pages long.  Students must decide no later than the end of the second week whether they’ll present or submit a paper, and on what topic; presentations will be given at times designated by the instructor, whereas papers must be submitted by the beginning of the fourth week.
 
@@ -246,36 +267,36 @@ least one of \ref{it:part0} and \ref{it:part1}. %and \ref{it:part2}.  There'll b
 
 The schedule appears below; the Course content section gives fuller readings for each topic, plus the menu of student-chosen special topics for the final day.
 
-\begingroup
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{0.9}
-\begin{center}
-{\small\textbf{Table 1:} Course schedule by class, date, topic, readings, and application}
-\par\vspace{2pt}
+% Accessibility: one flat longtable at full (12pt) size. No nested tabulars
+% (each was tagged as a separate table with a spurious header cell), no
+% \multirow (each row names its own application), and no \resizebox (which
+% shrank the text well below 12pt). The header row repeats on each page.
 % Follows the website syllabus (teaching-materials/syllabi/ICPSR), with dates
 % added and its Class 4 split into Classes 4 and 5: ICPSR 2027 has 14 course
-% days (June 21--July 9, no class Monday, July 5). 15 rows, so narrower than
-% the website's 6.2in to fit the landscape page.
-\resizebox{5.9in}{!}{\begin{tabular}{|l|l|l|l|}
+% days (June 21--July 9, no class Monday, July 5).
+\begingroup
+\setlength{\tabcolsep}{5pt}
+\noindent\textbf{Table 1:} Course schedule by class, date, topic, readings, and application
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.55in}|>{\raggedright\arraybackslash}p{2.55in}|>{\raggedright\arraybackslash}p{3.3in}|>{\raggedright\arraybackslash}p{1.5in}|}
 \hline
-\textbf{Class} & \textbf{Topic} & \textbf{Required readings} & \textbf{Application} \\ \hline
-\begin{tabular}{@{}l@{}} Class 1 \\ Mon, June 21 \end{tabular} & \begin{tabular}{@{}l@{}} Introduction: Random allocation, \\ potential outcomes, and Fisher's exact test \end{tabular} & \begin{tabular}{@{}c@{}} Holland (1986, \S~1--4) \\ Rosenbaum (2017, Chapter 2) \end{tabular} & Fisher (1935) \\ \cline{1-4}
-\begin{tabular}{@{}l@{}} Class 2 \\ Tues, June 22 \end{tabular} & \begin{tabular}{@{}l@{}} The sharp framework: \\ Fisherian inference \end{tabular} & \begin{tabular}{@{}c@{}} Rosenbaum (2017, Chapter 3) \\ Fisher (1935, \S~5--10) \end{tabular} & \multirow{4}{*}{Arceneaux (2005)} \\ \cline{1-3}
-\begin{tabular}{@{}l@{}} Class 3 \\ Wed, June 23 \end{tabular} & \begin{tabular}{@{}l@{}} Weak framework I: Estimating average \\ effects and the variance of the \\ difference-in-means \end{tabular} & \begin{tabular}{@{}c@{}} Gerber and Green (2012, Ch.~2 and pp.~51--61) \\ Aronow and Middleton (2013) \\ Middleton and Aronow (2015) \\ Freedman et al.\ (1998) \\ Imbens and Rubin (2015, pp.~87--98) \end{tabular} & ~ \\ \cline{1-3}
-\begin{tabular}{@{}l@{}} Class 4 \\ Thurs, June 24 \end{tabular} & \begin{tabular}{@{}l@{}} Weak framework II: Conservative variance \\ estimation and hypothesis testing \end{tabular} & Gerber and Green (2012, Ch.~3) & ~ \\ \cline{1-3}
-\begin{tabular}{@{}l@{}} Class 5 \\ Fri, June 25 (HW 1 due) \end{tabular} & \begin{tabular}{@{}l@{}} Covariance adjustment \\ (sharp and weak frameworks) \end{tabular} & \begin{tabular}{@{}c@{}} Gerber and Green (2012, Ch.~4) \\ Rosenbaum (2002); Lin (2013) \end{tabular} & ~ \\ \hline
-\begin{tabular}{@{}l@{}} Class 6 \\ Mon, June 28 \end{tabular} & Noncompliance and attrition & \begin{tabular}{@{}c@{}} Gerber and Green (2012, Ch.~5--7) \\ Rosenbaum (1996) \\ Rosenbaum (2010, \S~5.3) \end{tabular} & \begin{tabular}{@{}c@{}} Albertson and \\ Lawrence (2009) \end{tabular} \\ \hline
-\begin{tabular}{@{}l@{}} Class 7 \\ Tues, June 29 \end{tabular} & \begin{tabular}{@{}l@{}} Observational studies and \\ as-if randomization \end{tabular} & \begin{tabular}{@{}c@{}} Leavitt and Miratrix (2026, \S~1) \\ Rosenbaum (2017, Chapter 5) \\ Gelman and Hill (2006, \S~9.0--9.2) \\ Berk (2010) \end{tabular} & \multirow{9}{*}{\begin{tabular}{@{}c@{}} Gilligan and \\ Sergenti (2008); \\ Cerd\'{a} et al.\ (2012) \end{tabular}} \\ \cline{1-3}
-\begin{tabular}{@{}l@{}} Class 8 \\ Wed, June 30 \end{tabular} & \begin{tabular}{@{}l@{}} Building a matched design: \\ Distances and forming matches \end{tabular} & \begin{tabular}{@{}c@{}} Leavitt and Miratrix (2026, \S~2.1--2.2.4) \\ Rosenbaum (2017, pp.~65--96) \\ Rosenbaum (2010, Ch.~7--8) \\ Hansen (2011) \end{tabular} & ~ \\ \cline{1-3}
-\begin{tabular}{@{}l@{}} Class 9 \\ Thurs, July 1 \end{tabular} & \begin{tabular}{@{}l@{}} Evaluating a matched design: Balance \\ and effective sample size \end{tabular} & \begin{tabular}{@{}c@{}} Leavitt and Miratrix (2026, \S~2.2.5) \\ Hansen and Bowers (2008) \end{tabular} & ~ \\ \cline{1-3}
-\begin{tabular}{@{}l@{}} Class 10 \\ Fri, July 2 (HW 2 due) \end{tabular} & \begin{tabular}{@{}l@{}} Inference under as-if randomization I: \\ The sharp framework \end{tabular} & \begin{tabular}{@{}c@{}} Leavitt and Miratrix (2026, \S~2.3--2.3.1) \\ Rosenbaum (2017, Chapter 3) \end{tabular} & ~ \\ \cline{1-3}
-Mon, July 5 & No class (Independence Day observed) & & ~ \\ \cline{1-3}
-\begin{tabular}{@{}l@{}} Class 11 \\ Tues, July 6 \end{tabular} & \begin{tabular}{@{}l@{}} Inference under as-if randomization II: \\ The weak framework \end{tabular} & \begin{tabular}{@{}c@{}} Leavitt and Miratrix (2026, \S~2.3.2) \\ Gerber and Green (2012, pp.~71--79) \\ Fogarty (2018); Pashley and Miratrix (2020) \end{tabular} & ~ \\ \cline{1-3}
-\begin{tabular}{@{}l@{}} Class 12 \\ Wed, July 7 \end{tabular} & \begin{tabular}{@{}l@{}} Sensitivity analysis I: \\ The sharp framework \end{tabular} & \begin{tabular}{@{}c@{}} Leavitt and Miratrix (2026, \S~2.4--2.4.1) \\ Rosenbaum (2017, Chapter 9) \\ Rosenbaum (2018) \end{tabular} & ~ \\ \cline{1-3}
-\begin{tabular}{@{}l@{}} Class 13 \\ Thurs, July 8 \end{tabular} & \begin{tabular}{@{}l@{}} Sensitivity analysis II: \\ The weak framework \end{tabular} & \begin{tabular}{@{}c@{}} Leavitt and Miratrix (2026, \S~2.4.2) \\ Fogarty (2023) \end{tabular} & ~ \\ \cline{1-3}
-\begin{tabular}{@{}l@{}} Class 14 \\ Fri, July 9 (HW 3 due) \end{tabular} & \begin{tabular}{@{}l@{}} Full pipeline end-to-end and/or \\ special topics (students' choice) \end{tabular} & Leavitt and Miratrix (2026) & ~ \\ \hline
-\end{tabular}}
-\end{center}
+\textbf{Class and date} & \textbf{Topic} & \textbf{Required readings} & \textbf{Application} \\ \hline
+\endhead
+Class 1, Mon, June 21 & Introduction: Random allocation, potential outcomes, and Fisher's exact test & Holland (1986, \S~1--4) \newline Rosenbaum (2017, Chapter 2) & Fisher (1935) \\ \hline
+Class 2, Tues, June 22 & The sharp framework: Fisherian inference & Rosenbaum (2017, Chapter 3) \newline Fisher (1935, \S~5--10) & Arceneaux (2005) \\ \hline
+Class 3, Wed, June 23 & Weak framework I: Estimating average effects and the variance of the difference-in-means & Gerber and Green (2012, Ch.~2 and pp.~51--61) \newline Aronow and Middleton (2013) \newline Middleton and Aronow (2015) \newline Freedman et al.\ (1998) \newline Imbens and Rubin (2015, pp.~87--98) & Arceneaux (2005) \\ \hline
+Class 4, Thurs, June 24 & Weak framework II: Conservative variance estimation and hypothesis testing & Gerber and Green (2012, Ch.~3) & Arceneaux (2005) \\ \hline
+Class 5, Fri, June 25 (HW 1 due) & Covariance adjustment (sharp and weak frameworks) & Gerber and Green (2012, Ch.~4) \newline Rosenbaum (2002); Lin (2013) & Arceneaux (2005) \\ \hline
+Class 6, Mon, June 28 & Noncompliance and attrition & Gerber and Green (2012, Ch.~5--7) \newline Rosenbaum (1996) \newline Rosenbaum (2010, \S~5.3) & Albertson and Lawrence (2009) \\ \hline
+Class 7, Tues, June 29 & Observational studies and as-if randomization & Leavitt and Miratrix (2026, \S~1) \newline Rosenbaum (2017, Chapter 5) \newline Gelman and Hill (2006, \S~9.0--9.2) \newline Berk (2010) & Gilligan and Sergenti (2008); Cerd\'{a} et al.\ (2012) \\ \hline
+Class 8, Wed, June 30 & Building a matched design: Distances and forming matches & Leavitt and Miratrix (2026, \S~2.1--2.2.4) \newline Rosenbaum (2017, pp.~65--96) \newline Rosenbaum (2010, Ch.~7--8) \newline Hansen (2011) & Gilligan and Sergenti (2008); Cerd\'{a} et al.\ (2012) \\ \hline
+Class 9, Thurs, July 1 & Evaluating a matched design: Balance and effective sample size & Leavitt and Miratrix (2026, \S~2.2.5) \newline Hansen and Bowers (2008) & Gilligan and Sergenti (2008); Cerd\'{a} et al.\ (2012) \\ \hline
+Class 10, Fri, July 2 (HW 2 due) & Inference under as-if randomization I: The sharp framework & Leavitt and Miratrix (2026, \S~2.3--2.3.1) \newline Rosenbaum (2017, Chapter 3) & Gilligan and Sergenti (2008); Cerd\'{a} et al.\ (2012) \\ \hline
+No class, Mon, July 5 & Independence Day observed &  &  \\ \hline
+Class 11, Tues, July 6 & Inference under as-if randomization II: The weak framework & Leavitt and Miratrix (2026, \S~2.3.2) \newline Gerber and Green (2012, pp.~71--79) \newline Fogarty (2018); Pashley and Miratrix (2020) & Gilligan and Sergenti (2008); Cerd\'{a} et al.\ (2012) \\ \hline
+Class 12, Wed, July 7 & Sensitivity analysis I: The sharp framework & Leavitt and Miratrix (2026, \S~2.4--2.4.1) \newline Rosenbaum (2017, Chapter 9) \newline Rosenbaum (2018) & Gilligan and Sergenti (2008); Cerd\'{a} et al.\ (2012) \\ \hline
+Class 13, Thurs, July 8 & Sensitivity analysis II: The weak framework & Leavitt and Miratrix (2026, \S~2.4.2) \newline Fogarty (2023) & Gilligan and Sergenti (2008); Cerd\'{a} et al.\ (2012) \\ \hline
+Class 14, Fri, July 9 (HW 3 due) & Full pipeline end-to-end and/or special topics (students' choice) & Leavitt and Miratrix (2026) & Gilligan and Sergenti (2008); Cerd\'{a} et al.\ (2012) \\ \hline
+\end{longtable}
 \endgroup
 
 \end{landscape}
@@ -286,718 +307,575 @@ Mon, July 5 & No class (Independence Day observed) & & ~ \\ \cline{1-3}
 
 \subsection{Introduction: Random allocation, potential outcomes and Fisher's exact test}
 
-\paragraph*{Required}
+\subsubsection*{Required}
 
-\begin{verse} \fullcite{holland1986}, Sections~1 -- 4. \end{verse}
+\begin{itemize}
+\item \fullcite{holland1986}, Sections~1 -- 4.
+\item Chapter 2 of \fullcite{rosenbaum2017}.
+\end{itemize}
 
-\begin{verse} Chapter 2 of \fullcite{rosenbaum2017}. \end{verse}
+\subsubsection*{Recommended}
 
-\paragraph*{Recommended}
-
-\begin{verse} Section~1.2, ``Experimentation defined,'' of \fullcite{kinderpalfrey1993}. (Particularly pp. 5 -- 10.) \end{verse}
-
-\begin{verse} Chapter~1, ``Introduction,'' of \fullcite{fisher1935a} and pages 131 -- 135 of \fullcite{box1978} for historical context. \end{verse}
-
-\begin{verse} \fullcite{neyman1923} \end{verse}
-
-\begin{verse} \fullcite{rubin1974} \end{verse}
-
-\begin{verse} \fullcite{bowersleavitt2020} \end{verse}
+\begin{itemize}
+\item Section~1.2, ``Experimentation defined,'' of \fullcite{kinderpalfrey1993}. (Particularly pp. 5 -- 10.)
+\item Chapter~1, ``Introduction,'' of \fullcite{fisher1935a} and pages 131 -- 135 of \fullcite{box1978} for historical context.
+\item \fullcite{neyman1923}
+\item \fullcite{rubin1974}
+\item \fullcite{bowersleavitt2020}
+\end{itemize}
 
 \subsection{The sharp framework: Fisherian inference for causal effects}
 
-\subsection*{Application}
+\subsubsection*{Application}
 
-\begin{verse} \fullcite{arceneaux2005} \end{verse}
+\begin{itemize}
+\item \fullcite{arceneaux2005}
+\end{itemize}
 
-\paragraph*{Required}
+\subsubsection*{Required}
 
-\begin{verse} Chapter 3 of \fullcite{rosenbaum2017}. \end{verse}
+\begin{itemize}
+\item Chapter 3 of \fullcite{rosenbaum2017}.
+\item Sections~5 -- 10 (pp.~11 -- 19) of \fullcite{fisher1935a}.
+\end{itemize}
 
-\begin{verse} Sections~5 -- 10 (pp.~11 -- 19) of \fullcite{fisher1935a}. \end{verse}
+\subsubsection*{Recommended}
 
-\paragraph*{Recommended}
-
-\begin{verse} Pages 27 -- 49 of \fullcite{rosenbaum2002a} \end{verse}
-
-\begin{verse} Chapter 2 of \fullcite{rosenbaum2010}. \end{verse}
-
-\begin{verse} \fullcite{caugheyetal2023} \end{verse}
-
-\begin{verse} \fullcite{kimetal2026} \end{verse}
-
-\begin{verse} \fullcite{gelman2003} \end{verse}
+\begin{itemize}
+\item Pages 27 -- 49 of \fullcite{rosenbaum2002a}
+\item Chapter 2 of \fullcite{rosenbaum2010}.
+\item \fullcite{caugheyetal2023}
+\item \fullcite{kimetal2026}
+\item \fullcite{gelman2003}
+\end{itemize}
 
 \subsection{The weak framework I: Estimating average effects and the variance of the difference-in-means}
 
-\paragraph*{Required}
+\subsubsection*{Required}
 
-\begin{verse} Chapter~2 and pp. 51 -- 61 of \fullcite{gerbergreen2012} \end{verse}
-\begin{verse} \fullcite{aronowmiddleton2013} \end{verse}
-\begin{verse} \fullcite{middletonaronow2015} \end{verse}
-
-\begin{verse} Endnote spanning pages A-32 and 33,
-  \fullcite{freedmanpisanipurves1998}.  (This can be read as a pr{\'e}cis
-  of: \fullcite{neyman1923}.)
-\end{verse}
-
-\begin{verse} Chapter 6, pp. 87 -- 98 of \fullcite{imbensrubin2015} \end{verse}
+\begin{itemize}
+\item Chapter~2 and pp. 51 -- 61 of \fullcite{gerbergreen2012}
+\item \fullcite{aronowmiddleton2013}
+\item \fullcite{middletonaronow2015}
+\item Endnote spanning pages A-32 and 33, \fullcite{freedmanpisanipurves1998}. (This can be read as a pr{\'e}cis of: \fullcite{neyman1923}.)
+\item Chapter 6, pp. 87 -- 98 of \fullcite{imbensrubin2015}
+\end{itemize}
 
 \subsection{The weak framework II: Conservative variance estimation and hypothesis testing}
 
-\paragraph*{Required}
+\subsubsection*{Required}
 
-\begin{verse}
-  Chapter~3 of \fullcite{gerbergreen2012}.
-\end{verse}
+\begin{itemize}
+\item Chapter~3 of \fullcite{gerbergreen2012}.
+\end{itemize}
 
-\paragraph*{Recommended}
+\subsubsection*{Recommended}
 
-\begin{verse} Chapter~6 of \fullcite{dunning2012} \end{verse}
-
-\begin{verse} \fullcite{liding2017} \end{verse}
-
-\begin{verse} \fullcite{ding2017a} \end{verse}
-
-\begin{verse} \fullcite{aronowetal2014} \end{verse}
-
-\begin{verse} \fullcite{robins1988} \end{verse}
-
-\begin{verse} \fullcite{harshawetal2026} \end{verse}
+\begin{itemize}
+\item Chapter~6 of \fullcite{dunning2012}
+\item \fullcite{liding2017}
+\item \fullcite{ding2017a}
+\item \fullcite{aronowetal2014}
+\item \fullcite{robins1988}
+\item \fullcite{harshawetal2026}
+\end{itemize}
 
 \subsection{Covariance adjustment (sharp and weak frameworks)}
 
-\paragraph*{Required}
+\subsubsection*{Required}
 
-\begin{verse} Chapter~4 of \fullcite{gerbergreen2012}. \end{verse}
+\begin{itemize}
+\item Chapter~4 of \fullcite{gerbergreen2012}.
+\item \fullcite{rosenbaum2002c}.
+\item \fullcite{lin2013}
+\end{itemize}
 
-\begin{verse} \fullcite{rosenbaum2002c}. \end{verse}
+\subsubsection*{Recommended}
 
-\begin{verse} \fullcite{lin2013} \end{verse}
-
-\paragraph*{Recommended}
-
-\begin{verse} \fullcite{miratrixetal2013} \end{verse}
-
-\begin{verse} \fullcite{freedman2008a} \end{verse}
-
-\begin{verse} \fullcite{freedman2008b} \end{verse}
-
-\begin{verse} \fullcite{freedman2008c} \end{verse}
-
-\begin{verse} \fullcite{samiiaronow2012} \end{verse}
-
-\begin{verse} \fullcite{aronowsamii2016} \end{verse}
-
-\begin{verse} \fullcite{abadieetal2020} \end{verse}
-
-\begin{verse} \fullcite{fogarty2018} \end{verse}
-
-\begin{verse} \fullcite{guobasse2023} \end{verse}
-
-\begin{verse} \fullcite{cohenfogarty2023} \end{verse}
-
-\begin{verse} \fullcite{changetal2024} \end{verse}
+\begin{itemize}
+\item \fullcite{miratrixetal2013}
+\item \fullcite{freedman2008a}
+\item \fullcite{freedman2008b}
+\item \fullcite{freedman2008c}
+\item \fullcite{samiiaronow2012}
+\item \fullcite{aronowsamii2016}
+\item \fullcite{abadieetal2020}
+\item \fullcite{fogarty2018}
+\item \fullcite{guobasse2023}
+\item \fullcite{cohenfogarty2023}
+\item \fullcite{changetal2024}
+\end{itemize}
 
 \subsection{Noncompliance and attrition}
 
-\subsection*{Application}
+\subsubsection*{Application}
 
-\begin{verse} \fullcite{albertsonlawrence2009} \end{verse}
+\begin{itemize}
+\item \fullcite{albertsonlawrence2009}
+\end{itemize}
 
 \subsubsection{Noncompliance and instrumental variables}
 
 \paragraph*{Required}
 
-\begin{verse} Chapters 5 and 6 of \fullcite{gerbergreen2012}. \end{verse}
-
-\begin{verse}
-  Section 5.3, ``Instruments,'' of \fullcite{rosenbaum2010} \end{verse}
-
-\begin{verse}
-\fullcite{rosenbaum1996} \end{verse}
+\begin{itemize}
+\item Chapters 5 and 6 of \fullcite{gerbergreen2012}.
+\item Section 5.3, ``Instruments,'' of \fullcite{rosenbaum2010}
+\item \fullcite{rosenbaum1996}
+\end{itemize}
 
 \paragraph*{Recommended}
 
-\begin{verse} Section 2.3 of \fullcite{rosenbaum2002c} \end{verse}
-
-\begin{verse} \fullcite{angristetal1996} \end{verse}
-
-\begin{verse} \fullcite{imbensrosenbaum2005} \end{verse}
-
-\begin{verse} \fullcite{kangpeckkeele2018} \end{verse}
-
-\begin{verse} \fullcite{hansenbowers2008} \end{verse}
-
-\begin{verse} \fullcite{aronowetal2025} \end{verse}
-
-\begin{verse} \fullcite{pashley2022} \end{verse}
-
-\begin{verse} \fullcite{pashleyetal2024} \end{verse}
-
-\begin{verse} \fullcite{blackwellpashley2021} \end{verse}
+\begin{itemize}
+\item Section 2.3 of \fullcite{rosenbaum2002c}
+\item \fullcite{angristetal1996}
+\item \fullcite{imbensrosenbaum2005}
+\item \fullcite{kangpeckkeele2018}
+\item \fullcite{hansenbowers2008}
+\item \fullcite{aronowetal2025}
+\item \fullcite{pashley2022}
+\item \fullcite{pashleyetal2024}
+\item \fullcite{blackwellpashley2021}
+\end{itemize}
 
 \subsubsection{Attrition, or missing outcomes}
 
 \paragraph*{Required}
 
-\begin{verse} Chapter 7 of \fullcite{gerbergreen2012} \end{verse}
+\begin{itemize}
+\item Chapter 7 of \fullcite{gerbergreen2012}
+\end{itemize}
 
 \paragraph*{Recommended}
 
-\begin{verse} \fullcite{lee2009} \end{verse}
-
-\begin{verse} \fullcite{aronowetal2019} \end{verse}
-
-\begin{verse} \fullcite{horowitzmanski2000} \end{verse}
-
-\begin{verse} \fullcite{coppocketal2017} \end{verse}
-
-\begin{verse} \fullcite{lietal2025} \end{verse}
-
-\begin{verse} \fullcite{changyu2026} \end{verse}
+\begin{itemize}
+\item \fullcite{lee2009}
+\item \fullcite{aronowetal2019}
+\item \fullcite{horowitzmanski2000}
+\item \fullcite{coppocketal2017}
+\item \fullcite{lietal2025}
+\item \fullcite{changyu2026}
+\end{itemize}
 
 \section{Observational studies}
 
 \subsection{Observational studies and as-if randomization}
 
-\paragraph*{Required}
+\subsubsection*{Required}
 
-\begin{verse} Section~1, ``Design-Based Foundations of the Matching Pipeline,'' of \fullcite{leavittmiratrix2026} \end{verse}
+\begin{itemize}
+\item Section~1, ``Design-Based Foundations of the Matching Pipeline,'' of \fullcite{leavittmiratrix2026}
+\item Chapter 5 of \fullcite{rosenbaum2017}
+\item Sections 9.0 -- 9.2 (especially discussion of interpolation and extrapolation) of \fullcite{gelmanhill2006}
+\item \fullcite{berk2010}
+\end{itemize}
 
-\begin{verse} Chapter 5 of \fullcite{rosenbaum2017} \end{verse}
+\subsubsection*{Recommended}
 
-\begin{verse} Sections 9.0 -- 9.2 (especially discussion of interpolation and extrapolation) of \fullcite{gelmanhill2006} \end{verse}
-
-\begin{verse} \fullcite{berk2010} \end{verse}
-
-\paragraph*{Recommended}
-
-\begin{verse} \fullcite{bindrubin2019} \end{verse}
-
-\begin{verse} \fullcite{rubin1977} \end{verse}
-
-\begin{verse} \fullcite{cochran1965} \end{verse}
-
-\begin{verse} \fullcite{achen2002} \end{verse}
-
-\begin{verse} Chapters 11 and 19 (on overly influential points) of \fullcite{fox2016} \end{verse}
+\begin{itemize}
+\item \fullcite{bindrubin2019}
+\item \fullcite{rubin1977}
+\item \fullcite{cochran1965}
+\item \fullcite{achen2002}
+\item Chapters 11 and 19 (on overly influential points) of \fullcite{fox2016}
+\end{itemize}
 
 \subsection{Building a matched design: Measuring similarity and forming matches}
 
-\subsection*{Application}
+\subsubsection*{Application}
 
-\begin{verse} \fullcite{gilligansergenti2008} \end{verse}
+\begin{itemize}
+\item \fullcite{gilligansergenti2008}
+\item \fullcite{cerdaetal2012}
+\end{itemize}
 
-\begin{verse} \fullcite{cerdaetal2012} \end{verse}
+\subsubsection*{Required}
 
-\paragraph*{Required}
+\begin{itemize}
+\item Sections~2.1 -- 2.2.4 (running example through forming the matches) of \fullcite{leavittmiratrix2026}
+\item Pages 65 -- 96 of \fullcite{rosenbaum2017}
+\item Chapters 7 -- 8 of \fullcite{rosenbaum2010}
+\item \fullcite{hansen2011}
+\end{itemize}
 
-\begin{verse} Sections~2.1 -- 2.2.4 (running example through forming the matches) of \fullcite{leavittmiratrix2026} \end{verse}
+\subsubsection*{Recommended}
 
-\begin{verse} Pages 65 -- 96 of \fullcite{rosenbaum2017} \end{verse}
-
-\begin{verse} Chapters 7 -- 8 of \fullcite{rosenbaum2010} \end{verse}
-
-\begin{verse} \fullcite{hansen2011} \end{verse}
-
-\paragraph*{Recommended}
-
-\begin{verse} \fullcite{hansen2004} \end{verse}
-
-\begin{verse} \fullcite{hansenklopfer2006} \end{verse}
-
-\begin{verse} \fullcite{gurosenbaum1993} \end{verse}
-
-\begin{verse} \fullcite{rubinwaterman2006} \end{verse}
-
-\begin{verse} \fullcite{hansen2008a} \end{verse}
-
-\begin{verse} \fullcite{saleshansenrowan2018} \end{verse}
-
-\begin{verse} \fullcite{rosenbaum2020} \end{verse}
-
-\begin{verse} Chapter 3 of \fullcite{rosenbaum2002a}, specifically Sections 3.1 -- 3.2 and 3.4 -- 3.5. \end{verse}
-
-\begin{verse} \fullcite{rosenbaum2001d} \end{verse}
-
-\begin{verse} \fullcite{bifulco2012} \end{verse}
-
-\begin{verse} \fullcite{arceneauxetal2010} \end{verse}
-
-\begin{verse} \fullcite{rubin1979} \end{verse}
-
-\begin{verse} \fullcite{robinsetal2000a} \end{verse}
-
-\begin{verse} \fullcite{hoetal2007} \end{verse}
-
-\begin{verse} Chapter 13 of \fullcite{rosenbaum2010} \end{verse}
-
-\begin{verse} \fullcite{rosenbaumrubin1985} \end{verse}
+\begin{itemize}
+\item \fullcite{hansen2004}
+\item \fullcite{hansenklopfer2006}
+\item \fullcite{gurosenbaum1993}
+\item \fullcite{rubinwaterman2006}
+\item \fullcite{hansen2008a}
+\item \fullcite{saleshansenrowan2018}
+\item \fullcite{rosenbaum2020}
+\item Chapter 3 of \fullcite{rosenbaum2002a}, specifically Sections 3.1 -- 3.2 and 3.4 -- 3.5.
+\item \fullcite{rosenbaum2001d}
+\item \fullcite{bifulco2012}
+\item \fullcite{arceneauxetal2010}
+\item \fullcite{rubin1979}
+\item \fullcite{robinsetal2000a}
+\item \fullcite{hoetal2007}
+\item Chapter 13 of \fullcite{rosenbaum2010}
+\item \fullcite{rosenbaumrubin1985}
+\end{itemize}
 
 \subsection{Evaluating a matched design: Balance and effective sample size}
 
-\paragraph*{Required}
+\subsubsection*{Required}
 
-\begin{verse} Section~2.2.5 (balance and effective sample size) of \fullcite{leavittmiratrix2026} \end{verse}
+\begin{itemize}
+\item Section~2.2.5 (balance and effective sample size) of \fullcite{leavittmiratrix2026}
+\item \fullcite{hansenbowers2008}
+\end{itemize}
 
-\begin{verse} \fullcite{hansenbowers2008} \end{verse}
+\subsubsection*{Recommended}
 
-\paragraph*{Recommended}
-
-\begin{verse} \fullcite{austin2009} \end{verse}
-
-\begin{verse} \fullcite{stuart2010} \end{verse}
-
-\begin{verse} \fullcite{rubin2001} \end{verse}
-
-\begin{verse} \fullcite{austin2008} \end{verse}
-
-\begin{verse} \fullcite{hansen2008b} \end{verse}
-
-\begin{verse} \fullcite{holm1979} \end{verse}
-
-\begin{verse} \fullcite{imai2008a} \end{verse}
-
-\begin{verse} \fullcite{imaietal2008} \end{verse}
+\begin{itemize}
+\item \fullcite{austin2009}
+\item \fullcite{stuart2010}
+\item \fullcite{rubin2001}
+\item \fullcite{austin2008}
+\item \fullcite{hansen2008b}
+\item \fullcite{holm1979}
+\item \fullcite{imai2008a}
+\item \fullcite{imaietal2008}
+\end{itemize}
 
 \subsection{Inference under as-if randomization I: The sharp framework}
 
-\paragraph*{Required}
+\subsubsection*{Required}
 
-\begin{verse} Sections~2.3 -- 2.3.1 (inference under the sharp framework) of \fullcite{leavittmiratrix2026} \end{verse}
+\begin{itemize}
+\item Sections~2.3 -- 2.3.1 (inference under the sharp framework) of \fullcite{leavittmiratrix2026}
+\item Chapter 3 of \fullcite{rosenbaum2017}
+\end{itemize}
 
-\begin{verse} Chapter 3 of \fullcite{rosenbaum2017} \end{verse}
+\subsubsection*{Recommended}
 
-\paragraph*{Recommended}
-
-\begin{verse} \fullcite{pashleyetal2021} \end{verse}
+\begin{itemize}
+\item \fullcite{pashleyetal2021}
+\end{itemize}
 
 \subsection{Inference under as-if randomization II: The weak framework}
 
-\paragraph*{Required}
+\subsubsection*{Required}
 
-\begin{verse} Section~2.3.2 (inference under the weak framework) of \fullcite{leavittmiratrix2026} \end{verse}
+\begin{itemize}
+\item Section~2.3.2 (inference under the weak framework) of \fullcite{leavittmiratrix2026}
+\item Pages 71 -- 79 of \fullcite{gerbergreen2012}
+\item \fullcite{fogarty2018a}
+\item \fullcite{pashleymiratrix2020}
+\end{itemize}
 
-\begin{verse} Pages 71 -- 79 of \fullcite{gerbergreen2012} \end{verse}
+\subsubsection*{Recommended}
 
-\begin{verse} \fullcite{fogarty2018a} \end{verse}
-
-\begin{verse} \fullcite{pashleymiratrix2020} \end{verse}
-
-\paragraph*{Recommended}
-
-\begin{verse} \fullcite{lietal2018a} \end{verse}
-
-\begin{verse} \fullcite{pashleyetal2021} \end{verse}
+\begin{itemize}
+\item \fullcite{lietal2018a}
+\item \fullcite{pashleyetal2021}
+\end{itemize}
 
 \section{Sensitivity analysis}
 
 \subsection*{Application}
 
-\begin{verse} \fullcite{gilligansergenti2008} \end{verse}
-
-\begin{verse} \fullcite{cerdaetal2012} \end{verse}
+\begin{itemize}
+\item \fullcite{gilligansergenti2008}
+\item \fullcite{cerdaetal2012}
+\end{itemize}
 
 \subsection{Sensitivity analysis I: The sharp framework}
 
-\paragraph*{Required}
+\subsubsection*{Required}
 
-\begin{verse} Sections~2.4 -- 2.4.1 (sensitivity analysis under the sharp framework) of \fullcite{leavittmiratrix2026} \end{verse}
+\begin{itemize}
+\item Sections~2.4 -- 2.4.1 (sensitivity analysis under the sharp framework) of \fullcite{leavittmiratrix2026}
+\item Chapter 9 of \fullcite{rosenbaum2017}
+\item \fullcite{rosenbaum2018}
+\end{itemize}
 
-\begin{verse}
-  Chapter 9 of \fullcite{rosenbaum2017}
-\end{verse}
+\subsubsection*{Recommended}
 
-\begin{verse} \fullcite{rosenbaum2018} \end{verse}
-
-\paragraph*{Recommended}
-
-\begin{verse} Chapter 4 of \fullcite{rosenbaum2002a} \end{verse}
-
-\begin{verse} \fullcite{rosenbaumkrieger1990} \end{verse}
-
-\begin{verse} \fullcite{gastwirthetal2000} \end{verse}
-
-\begin{verse} \fullcite{hansenrosenbaumsmall2014} \end{verse}
-
-\begin{verse} \fullcite{hsusmall2013} \end{verse}
+\begin{itemize}
+\item Chapter 4 of \fullcite{rosenbaum2002a}
+\item \fullcite{rosenbaumkrieger1990}
+\item \fullcite{gastwirthetal2000}
+\item \fullcite{hansenrosenbaumsmall2014}
+\item \fullcite{hsusmall2013}
+\end{itemize}
 
 \subsection{Sensitivity analysis II: The weak framework}
 
-\paragraph*{Required}
+\subsubsection*{Required}
 
-\begin{verse} Section~2.4.2 (sensitivity analysis under the weak framework) of \fullcite{leavittmiratrix2026} \end{verse}
+\begin{itemize}
+\item Section~2.4.2 (sensitivity analysis under the weak framework) of \fullcite{leavittmiratrix2026}
+\item \fullcite{fogarty2023}
+\end{itemize}
 
-\begin{verse} \fullcite{fogarty2023} \end{verse}
+\subsubsection*{Recommended}
 
-\paragraph*{Recommended}
-
-\begin{verse} \fullcite{fogarty2020b} \end{verse}
-
-\begin{verse} \fullcite{fogartyetal2017} \end{verse}
+\begin{itemize}
+\item \fullcite{fogarty2020b}
+\item \fullcite{fogartyetal2017}
+\end{itemize}
 
 \section{Additional topics}
 
 \subsection{Design sensitivity}
 
-\begin{verse} \fullcite{rosenbaum2004} \end{verse}
-
-\begin{verse} \fullcite{helleretal2009} \end{verse}
-
-\begin{verse} \fullcite{hsuetal2013} \end{verse}
-
-\begin{verse} \fullcite{smalletal2013} \end{verse}
+\begin{itemize}
+\item \fullcite{rosenbaum2004}
+\item \fullcite{helleretal2009}
+\item \fullcite{hsuetal2013}
+\item \fullcite{smalletal2013}
+\end{itemize}
 
 \subsection{Special topics in matching: nonbipartite, multilevel, risk-set, cardinality, coarsened exact, template, exterior, generalized full, and fine balance}\label{sec:nbp}
 
-\begin{verse} \fullcite{luetal2001} \end{verse}
-
-\begin{verse} \fullcite{luetal2011} \end{verse}
-
-\begin{verse} Pages 207 -- 221 of \fullcite{rosenbaum2010} \end{verse}
-
-\begin{verse} \fullcite{silberetal2014} \end{verse}
-
-\begin{verse} \fullcite{zubizarretakeele2017} \end{verse}
-
-\begin{verse} \fullcite{pimenteletal2018} \end{verse}
-
-\begin{verse} \fullcite{lietal2001} \end{verse}
-
-\begin{verse} \fullcite{zubizarretaetal2014} \end{verse}
-
-\begin{verse} \fullcite{iacusetal2012} \end{verse}
-
-\begin{verse} \fullcite{rosenbaumsilber2013} \end{verse}
-
-\begin{verse} \fullcite{savjehigginssekhon2021} \end{verse}
-
-\begin{verse} \fullcite{cochran1965} \end{verse}
-
-\begin{verse} \fullcite{danieletal2008} \end{verse}
-
-\begin{verse} \fullcite{yuetal2021} \end{verse}
-
-\begin{verse} \fullcite{rosenbaumetal2007} \end{verse}
-
-\begin{verse} \fullcite{yangetal2012} \end{verse}
-
-\begin{verse} \fullcite{yu2023} \end{verse}
-
-\begin{verse} \fullcite{pimenteletal2015a} \end{verse}
-
-\begin{verse} \fullcite{pimenteletal2015b} \end{verse}
+\begin{itemize}
+\item \fullcite{luetal2001}
+\item \fullcite{luetal2011}
+\item Pages 207 -- 221 of \fullcite{rosenbaum2010}
+\item \fullcite{silberetal2014}
+\item \fullcite{zubizarretakeele2017}
+\item \fullcite{pimenteletal2018}
+\item \fullcite{lietal2001}
+\item \fullcite{zubizarretaetal2014}
+\item \fullcite{iacusetal2012}
+\item \fullcite{rosenbaumsilber2013}
+\item \fullcite{savjehigginssekhon2021}
+\item \fullcite{cochran1965}
+\item \fullcite{danieletal2008}
+\item \fullcite{yuetal2021}
+\item \fullcite{rosenbaumetal2007}
+\item \fullcite{yangetal2012}
+\item \fullcite{yu2023}
+\item \fullcite{pimenteletal2015a}
+\item \fullcite{pimenteletal2015b}
+\end{itemize}
 
 \subsection{Extensions to covariate balance testing}
 
-\begin{verse} \fullcite{gagnon-bartschshem-tov2019} \end{verse}
-
-\begin{verse} \fullcite{branson2021} \end{verse}
-
-\begin{verse} \fullcite{hansensales2015} \end{verse}
+\begin{itemize}
+\item \fullcite{gagnon-bartschshem-tov2019}
+\item \fullcite{branson2021}
+\item \fullcite{hansensales2015}
+\end{itemize}
 
 \subsection{Residual imbalance on observed covariates}
 
-\begin{verse} \fullcite{rosenbaum1988} \end{verse}
-
-\begin{verse} \fullcite{pimentelhuang2024} \end{verse}
-
-\begin{verse} \fullcite{chenetal2023} \end{verse}
-
-\begin{verse} \fullcite{hengetal2025} \end{verse}
-
-\begin{verse} \fullcite{zhuetal2025} \end{verse}
+\begin{itemize}
+\item \fullcite{rosenbaum1988}
+\item \fullcite{pimentelhuang2024}
+\item \fullcite{chenetal2023}
+\item \fullcite{hengetal2025}
+\item \fullcite{zhuetal2025}
+\end{itemize}
 
 \subsection{Defining an interpretable study population}
 
-\begin{verse} \fullcite{traskinsmall2011} \end{verse}
-
-\begin{verse} \fullcite{fogartyetal2016} \end{verse}
-
-\begin{verse} \fullcite{crumpetal2009} \end{verse}
-
-\begin{verse} \fullcite{kingzeng2006} \end{verse}
+\begin{itemize}
+\item \fullcite{traskinsmall2011}
+\item \fullcite{fogartyetal2016}
+\item \fullcite{crumpetal2009}
+\item \fullcite{kingzeng2006}
+\end{itemize}
 
 \subsection{Rerandomization}
 
-\begin{verse} \fullcite{morganrubin2012} \end{verse}
-
-\begin{verse} \fullcite{morganrubin2015} \end{verse}
-
-\begin{verse} \fullcite{lietal2018b} \end{verse}
-
-\begin{verse} \fullcite{liding2020} \end{verse}
-
-\begin{verse} \fullcite{bransonetal2023} \end{verse}
-
-\begin{verse} \fullcite{wangetal2021} \end{verse}
-
-\begin{verse} \fullcite{johanssonetal2021} \end{verse}
-
-\begin{verse} \fullcite{luetal2023} \end{verse}
-
-\begin{verse} \fullcite{cytrynbaum2024} \end{verse}
-
-\begin{verse} \fullcite{ribeirobranson2025} \end{verse}
+\begin{itemize}
+\item \fullcite{morganrubin2012}
+\item \fullcite{morganrubin2015}
+\item \fullcite{lietal2018b}
+\item \fullcite{liding2020}
+\item \fullcite{bransonetal2023}
+\item \fullcite{wangetal2021}
+\item \fullcite{johanssonetal2021}
+\item \fullcite{luetal2023}
+\item \fullcite{cytrynbaum2024}
+\item \fullcite{ribeirobranson2025}
+\end{itemize}
 
 \subsection{Randomization versus optimal design}
 
-\begin{verse} \fullcite{kiefer1959} \end{verse}
-
-\begin{verse} \fullcite{fedorov1972} \end{verse}
-
-\begin{verse} \fullcite{harville1975} \end{verse}
-
-\begin{verse} \fullcite{basu1980} \end{verse}
-
-\begin{verse} \fullcite{wu1981} \end{verse}
-
-\begin{verse} \fullcite{senn1994a} \end{verse}
-
-\begin{verse} \fullcite{senn2013} \end{verse}
-
-\begin{verse} \fullcite{bertsimasetal2015} \end{verse}
-
-\begin{verse} \fullcite{kasy2016} \end{verse}
-
-\begin{verse} \fullcite{banerjeeetal2017} \end{verse}
-
-\begin{verse} \fullcite{kallus2018} \end{verse}
-
-\begin{verse} \fullcite{banerjeeetal2020} \end{verse}
-
-\begin{verse} \fullcite{kallus2021} \end{verse}
-
-\begin{verse} \fullcite{kapelneretal2021} \end{verse}
-
-\begin{verse} \fullcite{kapelneretal2022} \end{verse}
-
-\begin{verse} \fullcite{bai2023} \end{verse}
-
-\begin{verse} \fullcite{harshawetal2024} \end{verse}
-
-\begin{verse} \fullcite{martinezteira2024} \end{verse}
+\begin{itemize}
+\item \fullcite{kiefer1959}
+\item \fullcite{fedorov1972}
+\item \fullcite{harville1975}
+\item \fullcite{basu1980}
+\item \fullcite{wu1981}
+\item \fullcite{senn1994a}
+\item \fullcite{senn2013}
+\item \fullcite{bertsimasetal2015}
+\item \fullcite{kasy2016}
+\item \fullcite{banerjeeetal2017}
+\item \fullcite{kallus2018}
+\item \fullcite{banerjeeetal2020}
+\item \fullcite{kallus2021}
+\item \fullcite{kapelneretal2021}
+\item \fullcite{kapelneretal2022}
+\item \fullcite{bai2023}
+\item \fullcite{harshawetal2024}
+\item \fullcite{martinezteira2024}
+\end{itemize}
 
 \subsection{Quasi-experimental devices}
 
-\begin{verse} \fullcite{campbell1957} \end{verse}
-
-\begin{verse} \fullcite{campbellstanley1963} \end{verse}
-
-\begin{verse} \fullcite{shadishetal2002} \end{verse}
-
-\begin{verse} Section~IV of \fullcite{rosenbaum2025} \end{verse}
+\begin{itemize}
+\item \fullcite{campbell1957}
+\item \fullcite{campbellstanley1963}
+\item \fullcite{shadishetal2002}
+\item Section~IV of \fullcite{rosenbaum2025}
+\end{itemize}
 
 \subsubsection{Difference-in-Differences}\label{sec:did}
 
-\begin{verse} \fullcite{hammiratrix2024} \end{verse}
-
-\begin{verse} Pages 162 -- 167 of \fullcite{rosenbaum2017} \end{verse}
-
-\begin{verse} Section 4.1 of \fullcite{gerbergreen2012} \end{verse}
-
-\begin{verse} Chapter 5 of \fullcite{angristpischke2008} \end{verse}
-
-\begin{verse} \fullcite{lechner2011} \end{verse}
-
-\begin{verse} \fullcite{manskipepper2018} \end{verse}
-
-\begin{verse} \fullcite{dingli2019} \end{verse}
-
-\begin{verse} \fullcite{imaikim2021} \end{verse}
-
-\begin{verse} \fullcite{callawaysantanna2021} \end{verse}
-
-\begin{verse} \fullcite{rambachanroth2023} \end{verse}
-
-\begin{verse} \fullcite{roth2022} \end{verse}
-
-\begin{verse} \fullcite{rothsantanna2023} \end{verse}
-
-\begin{verse} \fullcite{rothetal2023} \end{verse}
-
-\begin{verse} \fullcite{bakeretal2026} \end{verse}
-
-\begin{verse} \fullcite{mikhaeilharshaw2025} \end{verse}
-
-\begin{verse} \fullcite{leavitthatfield2025} \end{verse}
-
-\begin{verse} \fullcite{leavitt2026b} \end{verse}
+\begin{itemize}
+\item \fullcite{hammiratrix2024}
+\item Pages 162 -- 167 of \fullcite{rosenbaum2017}
+\item Section 4.1 of \fullcite{gerbergreen2012}
+\item Chapter 5 of \fullcite{angristpischke2008}
+\item \fullcite{lechner2011}
+\item \fullcite{manskipepper2018}
+\item \fullcite{dingli2019}
+\item \fullcite{imaikim2021}
+\item \fullcite{callawaysantanna2021}
+\item \fullcite{rambachanroth2023}
+\item \fullcite{roth2022}
+\item \fullcite{rothsantanna2023}
+\item \fullcite{rothetal2023}
+\item \fullcite{bakeretal2026}
+\item \fullcite{mikhaeilharshaw2025}
+\item \fullcite{leavitthatfield2025}
+\item \fullcite{leavitt2026b}
+\end{itemize}
 
 \subsubsection{Regression discontinuity designs}\label{sec:rdd}
 
-\begin{verse} \fullcite{caugheysekhon2011} \end{verse}
-
-\begin{verse} \fullcite{cattaneoetal2020} \end{verse}
-
-\begin{verse} \fullcite{saleshansen2020} \end{verse}
-
-\begin{verse} \fullcite{keeletitiunikzubizarreta2015} \end{verse}
-
-\begin{verse} \fullcite{sekhontitiunik2017} \end{verse}
-
-\begin{verse} \fullcite{sekhontitiunik2016} \end{verse}
-
-\begin{verse} \fullcite{hahnetal2001} \end{verse}
-
-\begin{verse} \fullcite{imbenslemieux2008} \end{verse}
-
-\begin{verse} \fullcite{lee2008} \end{verse}
-
-\begin{verse} \fullcite{gelmanimbens2019} \end{verse}
-
-\begin{verse} \fullcite{mccrary2008} \end{verse}
-
-\begin{verse} Chapter 6 of \fullcite{angristpischke2008} \end{verse}
+\begin{itemize}
+\item \fullcite{caugheysekhon2011}
+\item \fullcite{cattaneoetal2020}
+\item \fullcite{saleshansen2020}
+\item \fullcite{keeletitiunikzubizarreta2015}
+\item \fullcite{sekhontitiunik2017}
+\item \fullcite{sekhontitiunik2016}
+\item \fullcite{hahnetal2001}
+\item \fullcite{imbenslemieux2008}
+\item \fullcite{lee2008}
+\item \fullcite{gelmanimbens2019}
+\item \fullcite{mccrary2008}
+\item Chapter 6 of \fullcite{angristpischke2008}
+\end{itemize}
 
 \subsection{Interference}
 
-\begin{verse} \fullcite{rosenbaum2007a} \end{verse}
-
-\begin{verse} \fullcite{bowersetal2013} \end{verse}
-
-\begin{verse} \fullcite{aronowsamii2017} \end{verse}
-
-\begin{verse} \fullcite{manski2013b} \end{verse}
-
-\begin{verse} \fullcite{atheyetal2018} \end{verse}
-
-\begin{verse} \fullcite{savjeetal2021} \end{verse}
-
-\begin{verse} \fullcite{wangetal2025} \end{verse}
-
-\begin{verse} \fullcite{kandirosetal2024} \end{verse}
-
-\begin{verse} \fullcite{bowersetal2018} \end{verse}
-
-\begin{verse} \fullcite{harshawetal2026} \end{verse}
+\begin{itemize}
+\item \fullcite{rosenbaum2007a}
+\item \fullcite{bowersetal2013}
+\item \fullcite{aronowsamii2017}
+\item \fullcite{manski2013b}
+\item \fullcite{atheyetal2018}
+\item \fullcite{savjeetal2021}
+\item \fullcite{wangetal2025}
+\item \fullcite{kandirosetal2024}
+\item \fullcite{bowersetal2018}
+\item \fullcite{harshawetal2026}
+\end{itemize}
 
 \subsection{Factorial and complex experiments}
 
-\begin{verse} \fullcite{dasguptaetal2015} \end{verse}
-
-\begin{verse} \fullcite{hainmuelleretal2014} \end{verse}
-
-\begin{verse} \fullcite{harshawetal2026} \end{verse}
-
-\begin{verse} \fullcite{egamiimai2019} \end{verse}
-
-\begin{verse} \fullcite{gerberetal2010} \end{verse}
-
-\begin{verse} \fullcite{blackwellpashley2026} \end{verse}
-
-\begin{verse} \fullcite{goplerudetal2025} \end{verse}
+\begin{itemize}
+\item \fullcite{dasguptaetal2015}
+\item \fullcite{hainmuelleretal2014}
+\item \fullcite{harshawetal2026}
+\item \fullcite{egamiimai2019}
+\item \fullcite{gerberetal2010}
+\item \fullcite{blackwellpashley2026}
+\item \fullcite{goplerudetal2025}
+\end{itemize}
 
 \subsection{Joint inference of sharp and weak causal hypotheses}
 
-\begin{verse} \fullcite{chungromano2013} \end{verse}
-
-\begin{verse} \fullcite{ding2017} \end{verse}
-
-\begin{verse} \fullcite{wuding2021} \end{verse}
-
-\begin{verse} \fullcite{cohenfogarty2022} \end{verse}
+\begin{itemize}
+\item \fullcite{chungromano2013}
+\item \fullcite{ding2017}
+\item \fullcite{wuding2021}
+\item \fullcite{cohenfogarty2022}
+\end{itemize}
 
 \subsection{Attributable effects, the ATT, and alternative effect models}
 
-\begin{verse} \fullcite{rosenbaum2001a} \end{verse}
-
-\begin{verse} \fullcite{rosenbaum2003} \end{verse}
-
-\begin{verse} \fullcite{hansenbowers2009} \end{verse}
-
-\begin{verse} \fullcite{sekhonshem-tov2021} \end{verse}
-
-\begin{verse} \fullcite{keeleetal2017} \end{verse}
-
-\begin{verse} \fullcite{rosenbaum2007} \end{verse}
-
-\begin{verse} \fullcite{rosenbaum1999} \end{verse}
-
-\begin{verse} Pages 46 -- 49 of \fullcite{rosenbaum2010} \end{verse}
+\begin{itemize}
+\item \fullcite{rosenbaum2001a}
+\item \fullcite{rosenbaum2003}
+\item \fullcite{hansenbowers2009}
+\item \fullcite{sekhonshem-tov2021}
+\item \fullcite{keeleetal2017}
+\item \fullcite{rosenbaum2007}
+\item \fullcite{rosenbaum1999}
+\item Pages 46 -- 49 of \fullcite{rosenbaum2010}
+\end{itemize}
 
 \subsection{Sensitivity analysis: regression-based approaches and recent extensions}\label{sec:regsens}
 
-\begin{verse} \fullcite{hosmanetal2010} \end{verse}
-
-\begin{verse} \fullcite{cinellihazlett2020} \end{verse}
-
-\begin{verse} \fullcite{imbens2003} \end{verse}
-
-\begin{verse} \fullcite{oster2019} \end{verse}
-
-\begin{verse} \fullcite{wuli2025} \end{verse}
-
-\begin{verse} \fullcite{li2025} \end{verse}
-
-\begin{verse} \fullcite{fogarty2025} \end{verse}
-
-\begin{verse} \fullcite{bekermanetal2026} \end{verse}
-
-\begin{verse} \fullcite{linetal2026} \end{verse}
+\begin{itemize}
+\item \fullcite{hosmanetal2010}
+\item \fullcite{cinellihazlett2020}
+\item \fullcite{imbens2003}
+\item \fullcite{oster2019}
+\item \fullcite{wuli2025}
+\item \fullcite{li2025}
+\item \fullcite{fogarty2025}
+\item \fullcite{bekermanetal2026}
+\item \fullcite{linetal2026}
+\end{itemize}
 
 \subsection{External validity}
 
-\begin{verse} \fullcite{kernetal2016} \end{verse}
-
-\begin{verse} \fullcite{miratrixetal2018a} \end{verse}
-
-\begin{verse} \fullcite{bennettetal2020} \end{verse}
-
-\begin{verse} \fullcite{silberetal2014} \end{verse}
-
-\begin{verse} \fullcite{westreichetal2019} \end{verse}
-
-\begin{verse} \fullcite{egamihartman2022} \end{verse}
+\begin{itemize}
+\item \fullcite{kernetal2016}
+\item \fullcite{miratrixetal2018a}
+\item \fullcite{bennettetal2020}
+\item \fullcite{silberetal2014}
+\item \fullcite{westreichetal2019}
+\item \fullcite{egamihartman2022}
+\end{itemize}
 
 \subsection{Weighting methods}
 
-\begin{verse} \fullcite{chattopadhyayetal2020} \end{verse}
-
-\begin{verse} \fullcite{imairatkovic2014} \end{verse}
-
-\begin{verse} \fullcite{zubizarreta2015} \end{verse}
-
-\begin{verse} \fullcite{wongchan2018} \end{verse}
-
-\begin{verse} \fullcite{tan2020} \end{verse}
-
-\begin{verse} \fullcite{wangzubizarreta2020} \end{verse}
-
-\begin{verse} \fullcite{hainmueller2012} \end{verse}
+\begin{itemize}
+\item \fullcite{chattopadhyayetal2020}
+\item \fullcite{imairatkovic2014}
+\item \fullcite{zubizarreta2015}
+\item \fullcite{wongchan2018}
+\item \fullcite{tan2020}
+\item \fullcite{wangzubizarreta2020}
+\item \fullcite{hainmueller2012}
+\end{itemize}
 
 \subsection{Synthetic control}
 
-\begin{verse} \fullcite{abadiegardeazabal2003} \end{verse}
-
-\begin{verse} \fullcite{abadieetal2010} \end{verse}
-
-\begin{verse} \fullcite{abadieetal2012} \end{verse}
-
-\begin{verse} \fullcite{abadie2021} \end{verse}
-
-\begin{verse} \fullcite{arkhangelskyetal2021} \end{verse}
-
-\begin{verse} \fullcite{ben-michaeletal2021} \end{verse}
+\begin{itemize}
+\item \fullcite{abadiegardeazabal2003}
+\item \fullcite{abadieetal2010}
+\item \fullcite{abadieetal2012}
+\item \fullcite{abadie2021}
+\item \fullcite{arkhangelskyetal2021}
+\item \fullcite{ben-michaeletal2021}
+\end{itemize}
 
 \subsection{Bayesian causal inference}
 
-\begin{verse} \fullcite{rubin1978a} \end{verse}
-
-\begin{verse} Chapter 8 of \fullcite{imbensrubin2015} \end{verse}
-
-\begin{verse} \fullcite{leavitt2023} \end{verse}
-
-\begin{verse} \fullcite{leavitt2026a} \end{verse}
-
-\begin{verse} \fullcite{imbensrubin1997} \end{verse}
-
-\begin{verse} \fullcite{keelequinn2017} \end{verse}
-
-\begin{verse} \fullcite{dingmiratrix2019} \end{verse}
-
-\begin{verse} \fullcite{liuetal2025} \end{verse}
+\begin{itemize}
+\item \fullcite{rubin1978a}
+\item Chapter 8 of \fullcite{imbensrubin2015}
+\item \fullcite{leavitt2023}
+\item \fullcite{leavitt2026a}
+\item \fullcite{imbensrubin1997}
+\item \fullcite{keelequinn2017}
+\item \fullcite{dingmiratrix2019}
+\item \fullcite{liuetal2025}
+\end{itemize}
 
 \clearpage
 

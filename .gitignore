@@ -78,3 +78,6 @@ figs/
 
 # separate git repo nested in this working directory (own remote, not part of this repo)
 Causal-Inference-Textbook/
+
+# tex4ht working files for the HTML syllabus (syllabus/*/syllabus*.mk4)
+html-build/

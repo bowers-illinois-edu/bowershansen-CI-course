@@ -1,0 +1,140 @@
+-- make4ht build file for the accessible HTML version of the syllabus.
+-- U-M recommends an HTML alternative to LaTeX PDFs
+-- (https://accessibility.umich.edu/how-to/pdf). Build from this folder with:
+--   make4ht -l -B html-build -c syllabus2027icpsr.cfg syllabus2027icpsr.tex
+-- html-build holds tex4ht's working files, kept apart from the PDF build;
+-- the finished page and stylesheet are copied to html/.
+-- Run latexmk first so that syllabus2027icpsr.bbl (the bibliography) is current.
+
+-- MathML for the formulas (the option only takes effect when passed here).
+settings.tex4ht_sty_par = (settings.tex4ht_sty_par or "") .. ",mathml"
+
+local domfilter = require "make4ht-domfilter"
+local filter = require "make4ht-filter"
+
+-- Text-level fix, applied before the DOM filters below: the blank Time and
+-- Classroom lines (\rule) come out as runs of underscores, which screen
+-- readers read out one by one; draw them as a bordered blank and give them
+-- hidden text instead.
+local text_fixes = filter({
+  function(s)
+    s = s:gsub("_____+", '<span class="blank"><span class="visually-hidden">to be announced</span></span>')
+    return s
+  end,
+}, "syllabus-text")
+
+local function element_children(el)
+  local out = {}
+  for _, c in ipairs(el:get_children()) do
+    if c:is_element() then out[#out + 1] = c end
+  end
+  return out
+end
+
+local fixes = domfilter({
+  -- tex4ht puts \section* at <h3> under the <h1> title; move every heading up
+  -- one level so the outline runs h1, h2, h3, h4 with no level skipped.
+  function(dom)
+    local found = {}
+    for _, lvl in ipairs({3, 4, 5, 6}) do
+      for _, el in ipairs(dom:query_selector("h" .. lvl)) do
+        found[#found + 1] = {el, lvl}
+      end
+    end
+    for _, pair in ipairs(found) do pair[1]._name = "h" .. (pair[2] - 1) end
+    return dom
+  end,
+  -- Wrap the page content in a <main> landmark so screen-reader users can
+  -- jump to it (axe rules landmark-one-main and region).
+  function(dom)
+    local body = dom:query_selector("body")[1]
+    if body and #dom:query_selector("main") == 0 then
+      local kids = {}
+      for _, c in ipairs(body:get_children()) do kids[#kids + 1] = c end
+      local main = body:create_element("main")
+      for _, c in ipairs(kids) do main:add_child_node(c:copy_node()) end
+      for _, c in ipairs(kids) do c:remove_node() end
+      body:add_child_node(main)
+    end
+    return dom
+  end,
+  -- Empty <a> elements: tex4ht adds an empty self-link at the top of the
+  -- page (a link with no name, so remove it) and ~380 empty <a id=...>
+  -- cross-reference targets in headings and references, which some screen
+  -- readers announce as links. Keep the targets, as <span id=...>.
+  function(dom)
+    for _, a in ipairs(dom:query_selector("a")) do
+      if a:get_text():match("^%s*$") and #element_children(a) == 0 then
+        if a:get_attribute("href") then
+          a:remove_node()
+        elseif a:get_attribute("id") then
+          a._name = "span"
+        end
+      end
+    end
+    return dom
+  end,
+  -- biblatex reads the bibliography before tex4ht starts tracking
+  -- superscripts, so "$2^K$" in reference titles arrives as <mn>2</mn><mi>K</mi>
+  -- and would be read aloud as "2 K". Restore the power: a formula that is
+  -- just a number followed by a one-letter variable becomes <msup>.
+  function(dom)
+    for _, math in ipairs(dom:query_selector("math")) do
+      local kids = element_children(math)
+      if #kids == 2 and kids[1]:get_element_name() == "mn"
+         and kids[2]:get_element_name() == "mi"
+         and kids[2]:get_text():match("^%s*%a%s*$") then
+        local msup = math:create_element("msup")
+        msup:add_child_node(kids[1]:copy_node())
+        msup:add_child_node(kids[2]:copy_node())
+        for _, c in ipairs(math:get_children()) do c:remove_node() end
+        math:add_child_node(msup)
+      end
+    end
+    return dom
+  end,
+  -- Schedule table: drop empty rows (tex4ht's rule and \endhead rows), make
+  -- the first real row column headers, and turn the "Table 1" paragraph into
+  -- the table's <caption>.
+  function(dom)
+    for _, tbl in ipairs(dom:query_selector("table.longtable")) do
+      local header_done = false
+      for _, tr in ipairs(tbl:query_selector("tr")) do
+        if tr:get_text():match("^%s*$") then
+          tr:remove_node()
+        elseif not header_done then
+          for _, td in ipairs(element_children(tr)) do
+            if td:get_element_name() == "td" then
+              td._name = "th"
+              td:set_attribute("scope", "col")
+            end
+          end
+          header_done = true
+        end
+      end
+      for _, p in ipairs(dom:query_selector("p")) do
+        local text = p:get_text():gsub("^%s+", "")
+        if text:match("^Table 1:") then
+          local caption = tbl:create_element("caption")
+          caption:add_child_node(caption:create_text_node((text:gsub("%s+", " "):gsub("%s$", ""))))
+          tbl:add_child_node(caption, 1)
+          p:remove_node()
+          break
+        end
+      end
+    end
+    return dom
+  end,
+}, "syllabus-a11y")
+
+Make:match("html$", text_fixes)
+Make:match("html$", fixes)
+
+-- Copy the finished page and its stylesheet into html/ (make4ht's -d option
+-- nests them under the build folder's name when -B is used).
+local function publish(file)
+  lfs.mkdir("html")
+  mkutils.cp(file, "html/" .. file:match("[^/]+$"))
+end
+Make:match("html$", publish)
+Make:match("css$", publish)
